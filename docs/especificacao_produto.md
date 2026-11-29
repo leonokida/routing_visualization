@@ -90,6 +90,22 @@ termos, não pressupõe.
 - **Cytoscape** desenha o mesmo grafo (IDs sincronizados — ver §8).
 - Cada enlace desenhado (não-direcional) corresponde internamente a **2 arestas direcionais**; a visualização mostra **1 enlace**.
 
+> **Decisão de projeto 2.3 (enlace canônico):** como cada enlace vira 2 arestas
+> direcionais internas, toda a camada de dados opera sobre um **id de enlace
+> canônico** (não sobre a chave interna da aresta do Graphology). Esse id é
+> **simétrico** — `canonicalEnlaceId(a,b) == canonicalEnlaceId(b,a)` — garantindo
+> que um enlace tenha um único identificador independente da ordem dos nós. A
+> UI, as falhas (`failed`) e a sincronização com o Cytoscape usam esse id.
+
+> **Decisão de projeto 2.4 (extremidades não são atributos da aresta):** no
+> Graphology instalado (v0.26), as extremidades `source`/`target` de uma aresta
+> **não** ficam armazenadas nos atributos da aresta — são parâmetros separados do
+> callback de iteração (`forEachEdge`) e das primitivas (`source(key)`,
+> `target(key)`). Por isso a reconstrução de um `GraphData` a partir do Graphology
+> lê `source`/`target` desses params (não `attrs.source`/`attrs.target`, que
+> seriam `undefined`). Detalhes e armadilhas da API estão documentados em
+> `src/graph/README.md` — **ler antes de implementar as fases seguintes**.
+
 ---
 
 ## 3. Especificações dos algoritmos
@@ -274,6 +290,13 @@ Espelha a doc de origem (modelo → algoritmos → simulação → interface), t
 ### 6.3 Contrataques / decisões
 - Sem backend; tudo roda no navegador (TypeScript compilado → JS estático).
 - Dependências via npm (Vite); deploy como build estático (pasta `dist/`).
+- **API do Graphology fixada na v0.26.** O pacote instalado tem API **diferente**
+  das versões antigas (ex.: `new Graphology({ type: 'directed' })` — o campo é
+  `type`, não `directed: boolean`; `addEdge(source, target, attrs)` com atributos
+  no 3º argumento; `mergeNodeAttributes` em vez de `updateNodeAttributes` com
+  objeto; `edges().length`/`nodes().length` em vez de `edgeCount()`/`nodeCount()`).
+  O contrato completo (nós, arestas, armadilhas) está em `src/graph/README.md` e
+  deve ser seguido nas fases de algoritmos/simulação/canvas para evitar retrabalho.
 
 ---
 

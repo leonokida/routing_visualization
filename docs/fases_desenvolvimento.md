@@ -1,7 +1,7 @@
 # Fases de Desenvolvimento — Routing Visualization
 
 > Plano de desenvolvimento do simulador web estático. Derivado da
-> `especificacao_prouto.md` e dos critérios de aceitação da §10. Cada fase
+> `especificacao_produto.md` e dos critérios de aceitação da §10. Cada fase
 > entrega algo funcional e verificável pelos seus critérios.
 
 Stack: **TypeScript + Vite + React + Graphology + Cytoscape.js**. Sem backend.
@@ -24,10 +24,20 @@ Scaffold do projeto, dependências e estrutura de módulos (§6.2 da especifica�
 
 `types.ts`, `build.ts`, `sync.ts`.
 
-- [ ] Nós/arestas tipados; `weight`/`capacity` = 1 (não expostos).
-- [ ] 1 enlace → 2 arestas direcionais internas.
-- [ ] Sem arestas paralelas nem self-loops (UI impede/ignora).
-- [ ] Graphology ↔ Cytoscape sincronizam ID e posição.
+- [x] Nós/arestas tipados; `weight`/`capacity` = 1 (não expostos).
+- [x] 1 enlace → 2 arestas direcionais internas.
+- [x] Sem arestas paralelas nem self-loops (UI impede/ignora).
+- [x] Graphology ↔ Cytoscape sincronizam ID, posição e `failed`.
+- [x] Enlace canônico (id simétrico) como identificador único de enlace.
+- [x] Suite de testes `graph.test.ts` (13 testes) — passa.
+- [x] Build (`tsc -b && vite build`) limpo.
+
+> **Nota para as fases seguintes:** a API do Graphology foi fixada na **v0.26**
+> (ver §6.3 da especificação e o contrato completo em `src/graph/README.md`). As
+> fases 3–6 reutilizam `build.ts`/`sync.ts`/`types.ts` e **não** devem reimplementar
+> a construção do grafo nem a sincronização — devem seguir o mesmo contrato de API
+> (extremidades via callback de iteração, `mergeNodeAttributes`, `edges().length`,
+> etc.).
 
 ---
 
@@ -86,4 +96,4 @@ Highlight + mensagens no painel lateral.
 
 ---
 
-*Documento complementar a `especificacao_prouto.md`.*
+*Documento complementar a `especificacao_produto.md`.*
