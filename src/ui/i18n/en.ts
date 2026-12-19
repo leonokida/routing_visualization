@@ -77,6 +77,20 @@ export const en = {
   canvas: {
     hint: 'Graph is drawn and animated on the canvas — build it from the panel',
     empty: 'The graph is empty. Add nodes and edges from the panel.',
+    dragHint: 'Drag nodes to rearrange them',
+  },
+  help: {
+    // Material de ajuda do exemplo didático §9 (decisão 9.1): guia rápido,
+    // sem walkthrough guiado.
+    title: 'How to try',
+    steps: [
+      'Add nodes and edges in Graph.',
+      'Choose Source and Destination.',
+      'Optionally mark edges as Failed in Failures.',
+      'Pick an algorithm and press Run.',
+    ],
+    example:
+      'Didactic example: build paths A–B–F and A–D–F with a cross link B–D, fail A–B, then run Arborescence — it switches to the disjoint backup A–D–F.',
   },
 } as const
 

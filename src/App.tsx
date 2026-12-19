@@ -6,7 +6,7 @@ import { arborescenceSetup } from './algorithms/arborescence'
 import { maxflowRoutingSetup } from './algorithms/maxflow_routing'
 import { runSimulation, type SimOutcome } from './simulation/engine'
 import { currentNode, isFinished, replayRoute, traversedEnlaces } from './simulation/state'
-import { canonicalEnlaceId, type GraphData } from './graph/types'
+import { canonicalEnlaceId, type GraphData, type NodePosition } from './graph/types'
 import { Canvas } from './ui/Canvas'
 import { ControlPanel } from './ui/ControlPanel'
 import { Toolbar, type AlgorithmId } from './ui/Toolbar'
@@ -26,6 +26,10 @@ const ANIMATION_MS = 350
  */
 export function App() {
   const [data, setData] = useState<GraphData>({ nodes: [], edges: [] })
+  // Posições dos nós arrastados no canvas (estado de vista — §2.2: posição é
+  // opcional). Fica fora de `data` de propósito: arrastar um nó não muda a
+  // topologia, logo não invalida a simulação.
+  const [positions, setPositions] = useState<Record<string, NodePosition>>({})
   const [algorithm, setAlgorithm] = useState<AlgorithmId>('dijkstra')
   const [source, setSource] = useState<string | null>(null)
   const [destination, setDestination] = useState<string | null>(null)
@@ -84,6 +88,11 @@ export function App() {
         (edge) => edge.from !== id && edge.to !== id,
       ),
     }))
+    setPositions((prev) => {
+      const next = { ...prev }
+      delete next[id]
+      return next
+    })
     if (source === id) setSource(null)
     if (destination === id) setDestination(null)
   }
@@ -179,6 +188,11 @@ export function App() {
     setPos(0)
   }
 
+  /** Persiste a posição de um nó arrastado no canvas (dragfree). */
+  function handleNodePosition(id: string, position: NodePosition) {
+    setPositions((prev) => ({ ...prev, [id]: position }))
+  }
+
   const canRun = source != null && destination != null
   const finished = outcome != null && isFinished(outcome, pos)
   // Derivações memoizadas: o efeito do Canvas só roda quando (outcome, pos) mudam.
@@ -202,6 +216,8 @@ export function App() {
           destination={destination}
           packet={packet}
           traversedEnlaces={traversed}
+          positions={positions}
+          onNodePosition={handleNodePosition}
         />
         <ControlPanel
           data={data}

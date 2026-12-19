@@ -96,6 +96,33 @@ describe('engine (port do loop Python)', () => {
   })
 })
 
+describe('exemplo didático §9 (resiliência por disjunção)', () => {
+  // A–B–F e A–D–F disjuntos + enlace cruzado B–D; falha em A–B.
+  function twoPathsData(): GraphData {
+    return graph(['A', 'B', 'D', 'F'], [
+      ['A', 'B', true],
+      ['B', 'F'],
+      ['A', 'D'],
+      ['D', 'F'],
+      ['B', 'D'],
+    ])
+  }
+
+  it('Arborescence troca de arborescência e usa a reserva A–D–F', () => {
+    const out = simulate(twoPathsData(), 'arborescence', 'A', 'F')
+    expect(out.success).toBe(true)
+    expect(out.route).toEqual(['A', 'D', 'F'])
+    expect(out.failures).toContainEqual(['A', 'B'])
+  })
+
+  it('Dijkstra também chega via failover, mas sem garantia de disjunção', () => {
+    const out = simulate(twoPathsData(), 'dijkstra', 'A', 'F')
+    expect(out.success).toBe(true)
+    expect(out.route).toEqual(['A', 'D', 'F'])
+    expect(out.steps.some((s) => s.kind === 'failover')).toBe(true)
+  })
+})
+
 describe('state (reprodução do traço)', () => {
   // S–A–T com S–A falhado e S–B–T válido.
   const data = graph(['S', 'A', 'B', 'T'], [

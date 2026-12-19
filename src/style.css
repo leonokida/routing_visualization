@@ -80,6 +80,17 @@ body {
   font-size: 0.8rem;
 }
 
+/* Dica discreta de arrasto de nós (§2.2: posição do nó). */
+.canvas-tip {
+  position: absolute;
+  bottom: 0.5rem;
+  left: 0.75rem;
+  margin: 0;
+  font-size: 0.75rem;
+  color: #94a3b8;
+  pointer-events: none;
+}
+
 /* Painel lateral: superfície de entrada (§5.2). */
 .panel {
   width: 340px;
@@ -210,6 +221,23 @@ body {
   font-size: 0.8rem;
   color: #ef4444;
   margin: 0.35rem 0;
+}
+
+.panel-help summary {
+  cursor: pointer;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #334155;
+}
+
+.panel-help-steps {
+  margin: 0.5rem 0 0.5rem 1.2rem;
+  padding: 0;
+  font-size: 0.85rem;
+  color: #475569;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
 }
 
 .panel-actions {

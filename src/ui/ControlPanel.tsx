@@ -90,6 +90,20 @@ export function ControlPanel({
 
   return (
     <aside className="panel">
+      {/* Material de ajuda do exemplo didático §9 (decisão 9.1): guia
+          rápido recolhível — sem walkthrough guiado. */}
+      <section className="panel-section panel-help">
+        <details>
+          <summary>{en.help.title}</summary>
+          <ol className="panel-help-steps">
+            {en.help.steps.map((step) => (
+              <li key={step}>{step}</li>
+            ))}
+          </ol>
+          <p className="panel-empty">{en.help.example}</p>
+        </details>
+      </section>
+
       <section className="panel-section">
         <h2>{en.graph.title}</h2>
 

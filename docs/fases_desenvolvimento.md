@@ -86,10 +86,10 @@ Scaffold do projeto, dependências e estrutura de módulos (§6.2 da especifica�
 
 Highlight + mensagens no painel lateral.
 
-- [ ] Arestas da rota destacadas no canvas.
-- [ ] Texto `Route size: N hops`.
-- [ ] `No route to destination` quando inacessível.
-- [ ] Resultado minimalista (sem painel de métricas elaborados).
+- [x] Arestas da rota destacadas no canvas.
+- [x] Texto `Route size: N hops`.
+- [x] `No route to destination` quando inacessível.
+- [x] Resultado minimalista (sem painel de métricas elaborados).
 
 ---
 

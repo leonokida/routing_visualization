@@ -14,6 +14,10 @@ interface CanvasProps {
   packet: string | null
   /** Ids canônicos dos enlaces percorridos pela rota (destaque §5.4). */
   traversedEnlaces: string[]
+  /** Posições de nós arrastadas pelo usuário (estado de vista, §2.2). */
+  positions: Record<string, NodePosition>
+  /** Chamado quando o usuário termina de arrastar um nó. */
+  onNodePosition: (id: string, position: NodePosition) => void
 }
 
 /** Estilo do grafo (§5.1/§5.2): falhado = tracejado/vermelho; fonte/destino coloridos. */
@@ -115,13 +119,45 @@ function withAutoPositions(data: GraphData): GraphData {
 }
 
 /**
- * Canvas de visualização (§5.1, pivô v2): **só** desenha o grafo e exibe
- * animações. Sem gestos de criação/seleção/falha (§5.5) — nada de hit-testing
- * ou drag; apenas pan/zoom para inspeção.
+ * Aplica as posições arrastadas pelo usuário (§2.2) sobre os dados do grafo.
+ * Nós sem posição seguem sem uma (o layout automático os posiciona depois).
  */
-export function Canvas({ data, source, destination, packet, traversedEnlaces }: CanvasProps) {
+function withDragPositions(
+  data: GraphData,
+  positions: Record<string, NodePosition>,
+): GraphData {
+  return {
+    ...data,
+    nodes: data.nodes.map((node) =>
+      positions[node.id] != null ? { ...node, position: positions[node.id] } : node,
+    ),
+  }
+}
+
+/**
+ * Canvas de visualização (§5.1, pivô v2): desenha o grafo e exibe animações.
+ * Criação/seleção/falha seguem pelo painel (§5.5) — mas o usuário pode
+ * **arrastar nós para reposicioná-los** (eventos normalizados do Cytoscape,
+ * sem hit-testing manual); pan/zoom também liberados.
+ */
+export function Canvas({
+  data,
+  source,
+  destination,
+  packet,
+  traversedEnlaces,
+  positions,
+  onNodePosition,
+}: CanvasProps) {
   const containerRef = useRef<HTMLDivElement | null>(null)
   const cyRef = useRef<Core | null>(null)
+  // Callback sempre atualizado para os listeners (criados uma única vez).
+  const onNodePositionRef = useRef(onNodePosition)
+  useEffect(() => {
+    onNodePositionRef.current = onNodePosition
+  })
+  // Assinatura da topologia: evita re-add/fit quando só posições mudam.
+  const topologySigRef = useRef<string | null>(null)
 
   // Cria a instância uma única vez.
   useEffect(() => {
@@ -130,12 +166,35 @@ export function Canvas({ data, source, destination, packet, traversedEnlaces }: 
     const cy = cytoscape({
       container,
       style: STYLE,
-      // Visualização apenas: sem seleção/drag de nós; pan/zoom liberados.
+      // Nós arrastáveis (reposicionamento); sem seleção/caixa (§5.5).
       boxSelectionEnabled: false,
-      autoungrabify: true,
       autounselectify: true,
     })
     cyRef.current = cy
+
+    // Persiste a posição ao soltar o nó (§2.2). `dragfree` só dispara após
+    // um arrasto real (não em cliques), via eventos normalizados do Cytoscape.
+    cy.on('dragfree', 'node', (event) => {
+      const node = event.target
+      onNodePositionRef.current(node.id(), {
+        x: node.position('x'),
+        y: node.position('y'),
+      })
+    })
+
+    // Feedback de cursor: grab ao passar sobre nó, grabbing durante o arrasto.
+    cy.on('mouseover', 'node', () => {
+      container.style.cursor = 'grab'
+    })
+    cy.on('mouseout', 'node', () => {
+      container.style.cursor = ''
+    })
+    cy.on('grab', () => {
+      container.style.cursor = 'grabbing'
+    })
+    cy.on('free', () => {
+      container.style.cursor = ''
+    })
 
     const observer = new ResizeObserver(() => cy.resize())
     observer.observe(container)
@@ -148,11 +207,20 @@ export function Canvas({ data, source, destination, packet, traversedEnlaces }: 
   }, [])
 
   // Redesenha quando os dados mudam (§5.2: canvas redesenhado ao gerar/mudar).
+  // Se a topologia (ids/labels/enlaces/falhas) não mudou, só houve reposicionar
+  // por arrasto — o Cytoscape já está sincronizado e a vista não é re-ajustada.
   useEffect(() => {
     const cy = cyRef.current
     if (!cy) return
 
-    const positioned = withAutoPositions(data)
+    const sig = JSON.stringify([
+      data.nodes.map((node) => [node.id, node.label ?? '']),
+      data.edges.map((edge) => [edge.from, edge.to, edge.failed]),
+    ])
+    if (sig === topologySigRef.current) return
+    topologySigRef.current = sig
+
+    const positioned = withAutoPositions(withDragPositions(data, positions))
     cy.elements().remove()
     cy.add(graphToCytoscapeElements(buildGraph(positioned)))
 
@@ -166,7 +234,7 @@ export function Canvas({ data, source, destination, packet, traversedEnlaces }: 
 
     cy.resize()
     cy.fit(undefined, 40)
-  }, [data, source, destination])
+  }, [data, source, destination, positions])
 
   // Pacote + arestas percorridas (§5.3/§5.4). Efeito separado do redesenho:
   // a animação só troca classes, sem re-add nem fit (a vista não "pula").
@@ -191,11 +259,13 @@ export function Canvas({ data, source, destination, packet, traversedEnlaces }: 
   return (
     <div className="canvas-wrap">
       <div ref={containerRef} className="canvas" />
-      {empty && (
+      {empty ? (
         <div className="canvas-overlay">
           <p>{en.canvas.empty}</p>
           <p className="canvas-hint">{en.canvas.hint}</p>
         </div>
+      ) : (
+        <p className="canvas-tip">{en.canvas.dragHint}</p>
       )}
     </div>
   )
