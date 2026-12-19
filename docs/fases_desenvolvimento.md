@@ -41,15 +41,21 @@ Scaffold do projeto, dependências e estrutura de módulos (§6.2 da especifica�
 
 ---
 
-## Fase 2 — Canvas e modos de interação (Cytoscape)
+## Fase 2 — Canvas (visualização) + controls de entrada (painel)
 
-`Canvas.tsx`, `Toolbar.tsx`, `ControlPanel.tsx`, `modes/`.
+`Canvas.tsx`, `Toolbar.tsx`, `ControlPanel.tsx`. ~~`modes/~~ removido (ver §5.2/§5.5 da especificação).
 
-- [ ] Modo **Draw**: cria nó (clique) e enlace (arrastar).
-- [ ] Modo **Select**: arrastar para mover nós.
-- [ ] Modo **Set Source/Dest**: 1º clique = source, 2º = dest, com cores distintas.
-- [ ] Modo **Fail**: clicar em enlace alterna falha, com estilo diferenciado.
-- [ ] Um modo ativo por vez.
+> **Pivô (registro v2):** geração de topologia, fonte/destino e falhas saem dos
+> **gestos no canvas** e vão para **inputs no painel**. O canvas passa a ser
+> **só visualização** (desenho do grafo + animações do roteamento). O
+> comportamento dos algoritmos/simulação/animação é **inalterado**.
+
+- [x] **Canvas (`Canvas.tsx`):** desenha o grafo (via Graphology↔Cytoscape, §8) e **só** exibe animações (pacote + rota final). Sem gestos de criação/seleção/falha.
+- [x] **Painel de entrada (`ControlPanel.tsx`, seção "Graph"/"Topology"):** `Add node` (id + label opcional), `Add edge` (select `From`/`To`), `Remove`; ao gerar/mudar, o canvas redesenha (layout automático).
+- [x] **Fonte/destino (painel):** selects `Source`/`Destination` preenchidos com a lista de nós.
+- [x] **Falhas (painel):** lista de arestas com checkboxes `failed` (aplicadas antes da execução); o canvas exibe o enlace falhado com estilo diferenciado (saída de visualização).
+- [x] **Barra superior (`Toolbar.tsx`):** seletor de algoritmo **sem** botões de modo.
+- [x] Sem hit-testing manual de nós/arestas no canvas (o impedimento do §5.5 deixa de existir para a criação/seleção).
 
 ---
 

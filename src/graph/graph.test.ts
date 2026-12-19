@@ -112,9 +112,10 @@ describe('sync (Graphology <-> Cytoscape)', () => {
     expect(nodeEls).toHaveLength(3)
     expect(edgeEls).toHaveLength(2)
 
-    // IDs dos nós sincronizados e posições preservadas.
+    // IDs dos nós sincronizados e posições preservadas no campo `position`.
     const a = nodeEls.find((e) => e.data.id === 'A')
-    expect(a?.data).toMatchObject({ id: 'A', x: 1, y: 2 })
+    expect(a?.data).toMatchObject({ id: 'A' })
+    expect(a?.position).toMatchObject({ x: 1, y: 2 })
 
     // Arestas carregam failed p/ estilização.
     const bc = edgeEls.find((e) => e.data.failed === true)

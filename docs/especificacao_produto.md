@@ -8,12 +8,33 @@
 
 ---
 
+> ## Registro de alteração (v2) — interação por inputs
+>
+> A forma como o usuário **alimenta** o produto mudou: a **geração da topologia,
+> a seleção de fonte/destino e a marcação de falhas deixaram de ser feitas por
+> gestos no canvas** (clique/arraste) e passam a ser feitas **por inputs no
+> painel** (forms, selects e checkboxes). O **canvas passa a ser apenas
+> visualização**: desenha o grafo e exibe as animações do roteamento (pacote) e
+> da rota final.
+>
+> O comportamento dos algoritmos, da simulação (FRR/backtrack) e da animação é
+> **inalterado** — só muda *como o usuário alimenta* grafo, fonte/destino e
+> falhas.
+>
+> - **Impedimentos e motivação:** ver §5.5.
+> - **Efeito nas fases:** a **Fase 2** (`fases_desenvolvimento.md`) foi
+>   reescrita — os quatro modos por gesto (Draw/Select/Set Source-Dest/Fail) são
+>   removidos; a Fase 2 passa a entregar o canvas de visualização + os controls
+>   de entrada no painel.
+
+---
+
 ## 1. Escopo e objetivo
 
 ### 1.1 Objetivo
 Desenvolver um **simulador web estático** (página roda no navegador, **sem
 backend**, deploy como site estático — ex. GitHub Pages / qualquer host estático)
-que permite ao usuário **desenhar um grafo, configurar falhas de enlace e
+que permite ao usuário **definir um grafo e suas falhas por inputs no painel, e
 visualizar** como três algoritmos de roteamento decidem o caminho da fonte ao
 destino:
 
@@ -36,11 +57,13 @@ Assume-se conhecimento básico de grafos (nó, aresta, peso). A UI explica os
 termos, não pressupõe.
 
 ### 1.3 Escopo — dentro
-- Desenho de grafo interativo no navegador (nós + arestas).
-- Configuração de falhas de enlace (`failed`).
+- Definição de topologia por **inputs no painel**: criar nós, criar arestas e
+  marcar falhas de enlace (`failed`).
+- Seleção de fonte/destino por **selects** no painel.
 - Seleção do algoritmo e execução da simulação (hop-by-hop com FRR).
-- Visualização do resultado: caminho / árvore / fluxo destacado no canvas.
-- Exibição dos custos/métricas do resultado.
+- Visualização do resultado: caminho / árvore / fluxo destacado no canvas
+  (animação).
+- Exibição do tamanho da rota no painel.
 
 ### 1.4 Escopo — fora (explícito, nesta versão)
 - Backend, banco de dados ou persistência no servidor.
@@ -209,28 +232,44 @@ return route
 > fica para a implementação.
 
 ### 5.1 Layout
-- **Barra superior:** nome do produto (`Routing Visualization`), seletor de
-  algoritmo (Dijkstra / Arborescence / MaxFlowRouting) e botões de modo (ver §5.2).
-- **Canvas (área central):** grafo desenhado em Cytoscape. Aqui o usuário
-  desenha, move, marca fonte/destino e falhas, e onde o resultado é destacado.
-- **Painel lateral (direita):** parâmetros do algoritmo (ex.: slider de λ no
-  MaxFlow), botões de execução (Run / Step / Reset) e a mensagem de resultado
+- **Barra superior:** nome do produto (`Routing Visualization`) e seletor de
+  algoritmo (Dijkstra / Arborescence / MaxFlowRouting). **Sem** botões de modo
+  (os modos por gesto foram removidos — ver §5.5).
+- **Canvas (área central):** grafo desenhado em Cytoscape. Aqui vai **só a
+  visualização**: o desenho do grafo (já gerado por input no painel) e as
+  animações do roteamento (pacote + rota final). O usuário **não** desenha,
+  move, marca fonte/destino ou falhas no canvas.
+- **Painel lateral (direita):** controls de **entrada** (geração da topologia,
+  fonte/destino, falhas) + parâmetros do algoritmo (ex.: slider de λ no
+  MaxFlow) + botões de execução (Run / Step / Reset) + mensagem de resultado
   (ver §5.4).
 
-### 5.2 Modos de interação
-Um modo ativo por vez, selecionado por botões na barra superior:
+### 5.2 Entrada de dados pelo painel (topologia, fonte/destino, falhas)
+Como o usuário **alimenta** o produto (substitui os antigos modos por gesto, Draw/Select/Set Source-Dest/Fail):
 
-- **Draw (Desenhar):**
-  - Criar nó: clicar em espaço vazio do canvas.
-  - Criar enlace: arrastar de um nó até outro.
-- **Select (Selecionar):** mover nós no canvas (arrastar).
-- **Set Source/Dest (Definir Fonte/Destino):**
-  - 1º clique em um nó → designa como **source**.
-  - 2º clique em outro nó → designa como **dest**.
-  - Indicação visual: cores/ícones distintos para fonte e destino.
-- **Fail (Marcar Falha):**
-  - Clicar em um enlace → alterna `failed` (ligado/desligado).
-  - Indicação visual: enlace falhado exibido com estilo diferenciado (ex.: tracejado/vermelho).
+- **Geração da topologia** (no painel, em seção "Graph"/"Topology"):
+  - Criar nó: form com `id` (e `label` opcional) + botão *Add node*.
+  - Criar enlace: select de duas extremidades (`from`/`to`) + botão *Add edge*.
+  - (Opcional) remover nó/estanca: botão de remoção na lista do grafo.
+  - Ao gerar/mudar a topologia, o canvas é redesenhado automaticamente (layout
+    automático se os nós não tiverem posição).
+- **Fonte/destino:** dois **selects** no painel (`Source`, `Destination`)
+  preenchidos com a lista de nós. Mudar um altera a simulação na próxima execução.
+  *(Substitui o antigo modo "Set Source/Dest".)*
+- **Falhas:** lista de arestas do grafo com **checkboxes** `failed` (ou select
+  múltiplo de arestas + toggle *Mark failed*). Marcações aplicadas **antes** da
+  execução. *(Substitui o antigo modo "Fail".)*
+  - Indicação visual da falha: o canvas exibe o enlace falhado com estilo
+    diferenciado (ex.: tracejado/vermelho) — isto é **saída de visualização**, não
+    gesto.
+
+> **Consequência de layout:** o painel vira a superfície principal de
+> *criação* (entrada); o canvas vira a superfície de *exibição* (visualização +
+> animação). Ver também §6.2 (módulos) e §5.5 (impedimentos).
+
+> > **Nota de versionamento:** os antigos "modos de interação" (§5.2 da v1:
+> > Draw / Select / Set Source/Dest / Fail) foram **removidos** — substituídos
+> > pela entrada por input do §5.2 desta versão.
 
 ### 5.3 Execução e animação
 Botões no painel lateral:
@@ -256,6 +295,30 @@ Ao terminar o roteamento:
   `"Route size: N hops"`.
 - Se não há caminho: exibe `"No route to destination"`.
 
+### 5.5 Impedimentos e motivação da mudança (registro v2)
+Por que a geração/topologia, fonte/destino e falhas saíram do canvas e foram para
+inputs (e por que o canvas continua existindo):
+
+- **O valor do produto é a *animação* do roteamento** (pacote andando nó a nó +
+  traçado da rota/árvore/fluxo final). Isso é o "visualizador de roteamento". O
+  resto (alimentar grafo/falhas) é *input*, não o foco didático.
+- **Gestos no canvas eram frágeis**, não o contrário:
+  - O Cytoscape instalado (**v3.35.0**) **removou** os métodos de *picking*
+    (`nodeAt`/`edgeAt`/`elementsAt`). Interações dependem de eventos normalizados
+    (`tap`, `grab`/`drag`/`free`, `position`, `pan`) **mais** hit-testing manual
+    do lado do app contra posições de nós/arestas.
+  - Isso torna frágeis gestos como *arrastar para conectar*, *arrastar para
+    repositar nós* e *clique em enlace para falhar* (hit-testing de arestas,
+    drag-to-connect, seleção manual). Pequenas imprecisões de *hit* quebram a
+    experiência.
+- **Decisão:** o *movimento do pacote e o traçado da rota* seguem no canvas
+  (animados por `cy.animate` + estilização de arestas — straightforward). A
+  *criação* do grafo e a *marcação* de falhas/fonte-destino vão para inputs, onde
+  são determinísticas e sem fragilidade de hit-testing.
+- **Escopo preservado:** o produto continua um *simulador/visualizador de
+  roteamento* (tela com grafo + animação), não um *form*. Só muda *como o usuário
+  alimenta* o produto. Ver também §1.1/§1.3.
+
 ---
 
 ## 6. Estrutura e stack técnica
@@ -263,7 +326,7 @@ Ao terminar o roteamento:
 ### 6.1 Stack
 - **TypeScript** — tipagem estática em todo o código (modelo, algoritmos, simulação, UI).
 - **Vite** — build/dev server; empacota dependências (Graphology, Cytoscape.js, React) em um bundle estático.
-- **React** — UI/estado (barra superior, painel lateral, modos, botões de execução, resultado).
+- **React** — UI/estado (barra superior, painel lateral de entrada, controls de entrada, botões de execução, resultado).
 - **Graphology** — modelo de dados do grafo (lógica de grafos).
 - **Cytoscape.js** — renderização no canvas (IDs sincronizados com Graphology — ver §2.4/§8).
 
@@ -282,10 +345,14 @@ Espelha a doc de origem (modelo → algoritmos → simulação → interface), t
 - `src/simulation/` — `engine.ts`: loop hop-by-hop, FRR, backtrack, manejo de "sem caminho".
 - `src/ui/` — React:
   - `App.tsx` — layout (barra superior, canvas, painel lateral).
-  - `Canvas.tsx` — Cytoscape.
-  - `Toolbar.tsx` — seletor de algoritmo + botões de modo.
-  - `ControlPanel.tsx` — parâmetros (slider λ), botões Run/Step/Reset, mensagem de resultado.
-  - `modes/` — lógica dos modos (Draw / Set Source-Dest / Fail / Select).
+  - `Canvas.tsx` — Cytoscape: **só desenha o grafo e exibe as animações** (pacote
+    + rota final). Sem gestos de criação/seleção/falha.
+  - `Toolbar.tsx` — seletor de algoritmo (sem botões de modo).
+  - `ControlPanel.tsx` — **controls de entrada**: geração da topologia (add node,
+    add edge, remover), selects de Source/Destination, checkboxes de `failed`,
+    parâmetros (slider λ), botões Run/Step/Reset e mensagem de resultado.
+  - ~~`modes/~~** — **removido**: os modos por gesto (Draw / Set Source-Dest /
+    Fail / Select) foram substituídos pelos controls do painel (§5.2).
 
 ### 6.3 Contrataques / decisões
 - Sem backend; tudo roda no navegador (TypeScript compilado → JS estático).
@@ -389,12 +456,19 @@ Fonte: doc §5. Roteamento híbrido que combina fluxo máximo e caminho mais cur
 
 ### 8.3 Glossário de chaves de UI (inglês) — referência de implementação
 
-**Barra superior / modos**
+**Barra superior**
 - Product name: `Routing Visualization`
 - `Algorithm` (label do seletor): Dijkstra / Arborescence / MaxFlowRouting
-- Modes: `Draw`, `Select`, `Set Source/Dest`, `Fail`
 
-**Painel lateral / execução**
+**Painel lateral — entrada (topologia)**
+- Section: `Graph` / `Topology`
+- Add node: `Add node` (fields `Id`, optional `Label`)
+- Add edge: `Add edge` (selects `From`, `To`)
+- Remove: `Remove`
+- Source: `Source`; Destination: `Destination`
+- Failures: `Failures` — per-edge checkbox label `Failed`; summary `No edges failed` / `N edge(s) failed`
+
+**Painel lateral — execução**
 - Parameters: `Parameters`
 - Slider: `Resilience weight (λ)` — subtitle `Higher λ favors capacity/resilience; lower λ favors the shortest path`
 - Buttons: `Run`, `Step`, `Reset` (optional `Pause` / `Play`)
@@ -405,8 +479,7 @@ Fonte: doc §5. Roteamento híbrido que combina fluxo máximo e caminho mais cur
 
 **Dicas / estado**
 - `Select a source and a destination to start`
-- `Click an edge to mark it as failed` / `Click again to restore`
-- `No edges failed` / `N edge(s) failed`
+- Canvas hint (visualização apenas): `Graph is drawn and animated on the canvas — build it from the panel`
 
 > **Decisão de projeto 8.1 (inglês-only, estrutura pronta):** não implementar troca de idioma nesta versão, mas o dicionário central (§8.2) permite adicionar idiomas sem tocar na lógica. *Motivo:* mantém o escopo fechado e evita sobre-especificar uma feature não demandada.
 
@@ -416,12 +489,13 @@ Fonte: doc §5. Roteamento híbrido que combina fluxo máximo e caminho mais cur
 
 Fluxo completo demonstrando o valor didático do produto. Exemplo com **Arborescence** (o caso onde a resiliência por disjunção é mais visível).
 
-1. **Desenhar:** no modo `Draw`, o usuário cria 6 nós e liga formando duas caminhos independentes entre A (source) e F (dest), ex.:
+1. **Gerar topologia (painel):** na seção `Graph`, o usuário cria 6 nós e liga formando duas caminhos independentes entre A (source) e F (dest) por inputs `Add edge`, ex.:
    - Caminho superior: `A–B–F`
    - Caminho inferior: `A–D–F`
    - Um enlace cruzado opcional `B–D` (para tornar os caminhos *não* disjuntos).
-2. **Definir fonte/destino:** no modo `Set Source/Dest`, clica em `A` (source) e depois `F` (dest).
-3. **Configurar falha (modo `Fail`):** marca a aresta `A–B` como falhada.
+   - O canvas redesenha o grafo automaticamente.
+2. **Fonte/destino (painel):** nos selects `Source`/`Destination`, escolhe `A` e `F`.
+3. **Configurar falha (painel):** na seção `Failures`, marca a aresta `A–B` (checkbox `Failed`). O canvas exibe o enlace com estilo de falha.
 4. **Rodar:** no painel lateral, seleciona `Arborescence` e clica `Run`.
 5. **Resultado esperado:**
    - O pacote não usa `A–B` (falhada); o algoritmo, ao trocar de arborescência, encontra a reserva disjunta `A–D–F`.
@@ -442,7 +516,7 @@ Este fluxo ilustra o enquadramento do produto (§2.2): *a resiliência vem da es
 ### 10.1 Critérios de aceitação
 
 **Estrutura / dados**
-- [ ] O usuário cria nós e arestas, move nós e remove a topologia via desenho.
+- [ ] O usuário cria nós e arestas, move a topologia (layout automático) e remove nós/arestas **por inputs no painel** (Add node / Add edge / Remove), não por desenho no canvas.
 - [ ] Cada enlace desenhado corresponde internamente arestas bidirecionais (2 direcionais) para os algoritmos.
 - [ ] Não são permitidas arestas paralelas nem self-loops (a UI impede ou ignora).
 - [ ] `weight`/`capacity` não são exibidos nem editáveis.
@@ -460,9 +534,10 @@ Este fluxo ilustra o enquadramento do produto (§2.2): *a resiliência vem da es
 - [ ] Quando não há caminho, o produto exibe `No route to destination`.
 
 **Interface / UX**
-- [ ] Um modo ativo por vez (Draw / Select / Set Source-Dest / Fail).
+- [ ] Topologia, fonte/destino e falhas são **definidas por inputs no painel** (forms/selects/checkboxes), não por gestos no canvas.
+- [ ] O canvas exibe **só** o desenho do grafo e as animações do roteamento (pacote + rota final).
 - [ ] Run / Step / Reset controlam a animação hop-by-hop.
-- [ ] Resultado: highlight das arestas percorridas + texto `Route size: N hops`.
+- [ ] Resultado: highlight das arestas percorridas no canvas + texto `Route size: N hops` no painel.
 - [ ] Todos os textos da UI estão em inglês.
 
 **Técnico**

@@ -16,8 +16,11 @@ import { graphToData } from './build'
 
 /**
  * Converte o Graphology em elementos Cytoscape para renderizar.
- * - Nós: `id`, `label`, `x`, `y`.
- * - Arestas: `id` (id do enlace), `from`, `to`, `failed` (p/ estilização).
+ * - Nós: `id`, `label` no data; posição no campo `position` do elemento.
+ * - Arestas: `id` (id do enlace), `source`, `target`, `failed` (p/ estilização).
+ *
+ * Notas: o Cytoscape exige `source`/`target` no data de arestas (não `from`/`to`)
+ * e lê a posição do nó do campo de nível superior `position` (não `data.x`/`data.y`).
  */
 export function graphToCytoscapeElements(graph: Graphology): ElementDefinition[] {
   const elements: ElementDefinition[] = []
@@ -28,6 +31,8 @@ export function graphToCytoscapeElements(graph: Graphology): ElementDefinition[]
       data: {
         id,
         label: (attrs.label as string) ?? id,
+      },
+      position: {
         x: (attrs.x as number) ?? 0,
         y: (attrs.y as number) ?? 0,
       },
@@ -46,8 +51,8 @@ export function graphToCytoscapeElements(graph: Graphology): ElementDefinition[]
       group: 'edges',
       data: {
         id: enlace,
-        from: source as string,
-        to: target as string,
+        source: source as string,
+        target: target as string,
         failed: attrs[EDGE_ATTR.failed] as boolean,
       },
     })
@@ -83,19 +88,19 @@ export function cytoscapeToGraph(elements: ElementDefinition[]): GraphData {
 
   for (const el of elements) {
     if (el.group === 'nodes') {
-      const { id, label, x, y } = el.data
+      const { id, label } = el.data
+      const pos = el.position
       nodes.push({
         id: id as string,
         ...(label != null ? { label: label as string } : {}),
-        ...(typeof x === 'number' && typeof y === 'number'
-          ? { position: { x, y } }
+        ...(pos != null && typeof pos.x === 'number' && typeof pos.y === 'number'
+          ? { position: { x: pos.x, y: pos.y } }
           : {}),
       })
     } else if (el.group === 'edges') {
-      const { from, to } = el.data
       edges.push({
-        from: from as string,
-        to: to as string,
+        from: el.data.source as string,
+        to: el.data.target as string,
         failed: (el.data as { failed?: boolean }).failed ?? false,
       })
     }
