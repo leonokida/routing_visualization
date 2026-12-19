@@ -67,7 +67,7 @@ export const en = {
     reset: 'Reset',
     pause: 'Pause',
     play: 'Play',
-    executionNote: 'Execution controls arrive in Phase 4.',
+    executionNote: 'Run animates the packet hop by hop; Step advances one hop.',
   },
   result: {
     routeSize: (hops: number): string => `Route size: ${hops} hops`,

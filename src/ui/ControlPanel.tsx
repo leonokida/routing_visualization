@@ -3,6 +3,22 @@ import { canonicalEnlaceId, type GraphData } from '../graph/types'
 import { en } from './i18n/en'
 import type { AlgorithmId } from './Toolbar'
 
+/** Estado da simulação exposto ao painel (§5.3/§5.4). */
+export interface SimControls {
+  /** Fonte e destino selecionados (Run/Step habilitados). */
+  canRun: boolean
+  /** Há uma simulação iniciada (Reset habilitado). */
+  started: boolean
+  /** Traço totalmente reproduzido. */
+  finished: boolean
+  /** Animação em andamento (botão Run vira Pause). */
+  playing: boolean
+  /** Resultado: entregou em `dest`? */
+  success: boolean
+  /** Saltos da rota final (arestas percorridas). */
+  hops: number
+}
+
 interface ControlPanelProps {
   data: GraphData
   source: string | null
@@ -19,6 +35,10 @@ interface ControlPanelProps {
   onSourceChange: (id: string | null) => void
   onDestinationChange: (id: string | null) => void
   onLambdaChange: (lambda: number) => void
+  sim: SimControls
+  onRun: () => void
+  onStep: () => void
+  onReset: () => void
 }
 
 /**
@@ -42,6 +62,10 @@ export function ControlPanel({
   onSourceChange,
   onDestinationChange,
   onLambdaChange,
+  sim,
+  onRun,
+  onStep,
+  onReset,
 }: ControlPanelProps) {
   const [nodeId, setNodeId] = useState('')
   const [nodeLabel, setNodeLabel] = useState('')
@@ -249,10 +273,24 @@ export function ControlPanel({
           </label>
         )}
         <div className="panel-actions">
-          {/* Controles de execução: funcionalidade na Fase 4 (§5.3). */}
-          <button type="button" disabled>{en.controlPanel.run}</button>
-          <button type="button" disabled>{en.controlPanel.step}</button>
-          <button type="button" disabled>{en.controlPanel.reset}</button>
+          {/* Controles de execução (§5.3): Run/Step/Reset + Play/Pause. */}
+          <button type="button" disabled={!sim.canRun} onClick={onRun}>
+            {sim.playing
+              ? en.controlPanel.pause
+              : sim.started && !sim.finished
+                ? en.controlPanel.play
+                : en.controlPanel.run}
+          </button>
+          <button
+            type="button"
+            disabled={!sim.canRun || sim.finished}
+            onClick={onStep}
+          >
+            {en.controlPanel.step}
+          </button>
+          <button type="button" disabled={!sim.started} onClick={onReset}>
+            {en.controlPanel.reset}
+          </button>
         </div>
         <p className="panel-empty">{en.controlPanel.executionNote}</p>
       </section>
@@ -261,9 +299,18 @@ export function ControlPanel({
         {source == null || destination == null ? (
           <p className="panel-summary">{en.result.idle}</p>
         ) : (
-          <p className="panel-summary">
-            {source} → {destination}
-          </p>
+          <>
+            <p className="panel-summary">
+              {source} → {destination}
+            </p>
+            {sim.finished && (
+              <p className="panel-summary">
+                {sim.success
+                  ? en.result.routeSize(sim.hops)
+                  : en.result.noRoute}
+              </p>
+            )}
+          </>
         )}
       </section>
     </aside>

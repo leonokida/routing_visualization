@@ -74,11 +74,11 @@ Scaffold do projeto, dependências e estrutura de módulos (§6.2 da especifica�
 
 `simulation/engine.ts` + controls Run/Step/Reset.
 
-- [ ] Loop hop-by-hop com `visited`.
-- [ ] FRR: Dijkstra/MaxFlow avançam na lista de next-hops; Arborescence troca de arborescência.
-- [ ] Evita arestas falhadas desde o início.
-- [ ] Backtrack em beco-sem-saída.
-- [ ] Animação do "pacote" avança nó a nó (Run/Step); Reset limpa o destaque.
+- [x] Loop hop-by-hop com `visited`.
+- [x] FRR: Dijkstra/MaxFlow avançam na lista de next-hops; Arborescence troca de arborescência.
+- [x] Evita arestas falhadas desde o início.
+- [x] Backtrack em beco-sem-saída.
+- [x] Animação do "pacote" avança nó a nó (Run/Step); Reset limpa o destaque.
 
 ---
 

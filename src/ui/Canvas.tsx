@@ -10,6 +10,10 @@ interface CanvasProps {
   data: GraphData
   source: string | null
   destination: string | null
+  /** Nó onde o pacote está durante a animação (null = sem pacote). */
+  packet: string | null
+  /** Ids canônicos dos enlaces percorridos pela rota (destaque §5.4). */
+  traversedEnlaces: string[]
 }
 
 /** Estilo do grafo (§5.1/§5.2): falhado = tracejado/vermelho; fonte/destino coloridos. */
@@ -49,6 +53,23 @@ const STYLE: StylesheetJson = [
       'line-color': '#ef4444',
       'line-style': 'dashed',
       width: 3,
+    },
+  },
+  {
+    // Arestas percorridas pela rota (§5.4): cor/espessura distintas.
+    selector: 'edge.traversed',
+    style: {
+      'line-color': '#8b5cf6',
+      width: 5,
+    },
+  },
+  {
+    // Pacote (indicador visual da animação, §5.3).
+    selector: 'node.packet',
+    style: {
+      'background-color': '#eab308',
+      'border-width': 3,
+      'border-color': '#1c1c1e',
     },
   },
 ]
@@ -98,7 +119,7 @@ function withAutoPositions(data: GraphData): GraphData {
  * animações. Sem gestos de criação/seleção/falha (§5.5) — nada de hit-testing
  * ou drag; apenas pan/zoom para inspeção.
  */
-export function Canvas({ data, source, destination }: CanvasProps) {
+export function Canvas({ data, source, destination, packet, traversedEnlaces }: CanvasProps) {
   const containerRef = useRef<HTMLDivElement | null>(null)
   const cyRef = useRef<Core | null>(null)
 
@@ -146,6 +167,24 @@ export function Canvas({ data, source, destination }: CanvasProps) {
     cy.resize()
     cy.fit(undefined, 40)
   }, [data, source, destination])
+
+  // Pacote + arestas percorridas (§5.3/§5.4). Efeito separado do redesenho:
+  // a animação só troca classes, sem re-add nem fit (a vista não "pula").
+  useEffect(() => {
+    const cy = cyRef.current
+    if (!cy) return
+
+    cy.nodes().removeClass('packet')
+    cy.edges().removeClass('traversed')
+
+    if (packet != null && cy.getElementById(packet).nonempty()) {
+      cy.getElementById(packet).addClass('packet')
+    }
+    for (const enlace of traversedEnlaces) {
+      const edge = cy.getElementById(enlace)
+      if (edge.nonempty()) edge.addClass('traversed')
+    }
+  }, [packet, traversedEnlaces])
 
   const empty = data.nodes.length === 0
 

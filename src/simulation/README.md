@@ -9,4 +9,4 @@ Arquivos:
   evitação de arestas falhadas e retorno "sem caminho".
 - `state.ts` (auxiliar) — estado da simulação (rota, visited, cursor de failover).
 
-Estado: **a preencher na Fase 4**.
+Estado: **implementado na Fase 4** (43/43 testes; verificado no navegador).
