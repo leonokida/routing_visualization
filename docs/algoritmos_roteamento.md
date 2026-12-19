@@ -50,8 +50,9 @@ E : arestas direcionais (from -> to) com peso e capacidade
 
 - `weight` (peso): custo do enlace. Usado por Dijkstra / Arborescence.
 - `capacity` (capacidade): throughput máximo do enlace. Usado por MaxFlow.
-- `failed`: enlace quebrado. Falhado = **não percorrido** (Dijkstra/Arborescence)
-  ou **capacidade efetiva 0** (MaxFlow).
+- `failed`: enlace quebrado. O **pré-cálculo** (conectividade, distâncias, fluxo
+  máximo) usa a **topologia original** — falhas são ignoradas; no runtime, o
+  enlace falhado é tratado pelo **failover** (troca de next-hop/arborescência).
 - Enlaces reais costumam ser bidicionais: modelar como **duas arestas**
   (uma em cada sentido) para manter flexibilidade.
 
@@ -190,7 +191,8 @@ function dijkstra(topology, source) {
     if (d > dist.get(u)) continue;            // já encontramos caminho melhor
 
     for (const edge of topology.get(u)) {
-      if (edge.failed) continue;              // ignora enlace falhado
+      // Pré-cálculo na topologia original: enlaces falhados NÃO são filtrados
+      // aqui — a falha é tratada em runtime pelo failover.
       const v = edge.to;
       const novo = d + edge.weight;
       if (novo < dist.get(v)) {
@@ -292,9 +294,10 @@ algoritmo.
 
 - **Fluxo máximo** (Edmonds–Karp) — sub-rotina para verificar as condições de
   Tarjan. Já coberto em [§5](#5-maxflowrouting-capacidade-caminho-mais-curto).
-- **Conectividade de arestas** `c` — quantidade de arborescências a gerar; obtida
-  como o fluxo máximo `source -> t` sobre todos os destinos `t` (com `source`
-  fixo), ou seja, `max_t maxFlow(source, t)`.
+- **Conectividade de arestas** `c` — quantidade de arborescências a gerar;
+  obtida como o **mínimo** do fluxo máximo (caps unitárias) sobre **todos os pares
+  de nós**, fiel a `nx.edge_connectivity(topology)` — calculado na topologia
+  original (falhas ignoradas).
 
 **Algoritmo (esqueleto em JavaScript):**
 
@@ -436,7 +439,8 @@ function construirGrafoResidual(topology) {
 
   for (const u of topology.keys()) {
     for (const e of topology.get(u)) {
-      if (e.failed) continue;                    // enlace falhado -> cap 0
+      // Pré-cálculo na topologia original: enlaces falhados NÃO filtrados;
+      // a falha é tratada em runtime pelo failover.
       const f = { from: u, to: e.to, cap: e.capacity, flow: 0, rev: null };
       const b = { to: u,  cap: 0,              flow: 0, rev: null };
       f.rev = res.get(e.to).length;

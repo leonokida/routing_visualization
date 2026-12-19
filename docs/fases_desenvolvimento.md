@@ -63,10 +63,10 @@ Scaffold do projeto, dependências e estrutura de módulos (§6.2 da especifica�
 
 `common.ts` + `dijkstra.ts`, `arborescence.ts`, `maxflow_routing.ts`.
 
-- [ ] Dijkstra → BFS: menor nº de saltos; empate → menor id.
-- [ ] Arborescence: `c` arborescências disjuntas por aresta (Edmonds–Karp + Tarjan).
-- [ ] MaxFlowRouting: ordena por `Γ = λ·MF − (1−λ)·SP`; slider λ 0..1 altera a escolha em tempo real.
-- [ ] Todos determinísticos (mesma topologia/falhas → mesma saída).
+- [x] Dijkstra → BFS: menor nº de saltos; empate → menor id.
+- [x] Arborescence: `c` arborescências disjuntas por aresta (Edmonds–Karp + Tarjan).
+- [x] MaxFlowRouting: ordena por `Γ = λ·MF − (1−λ)·SP`; slider λ 0..1 altera a escolha em tempo real.
+- [x] Todos determinísticos (mesma topologia/falhas → mesma saída).
 
 ---
 

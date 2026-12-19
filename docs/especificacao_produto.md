@@ -162,8 +162,10 @@ visualização estável e explicável entre execuções.
 - Falha: failover para o próximo vizinho classificado.
 
 ### 3.2 Arborescence (arborescências disjuntas)
-- `c` = conectividade de arestas source→dest = nº de caminhos disjuntos por aresta
-  (via fluxo máx., caps unitárias).
+- `c` = **conectividade de arestas global** da topologia (nº mínimo de arestas a
+  remover para desconectar o grafo — fiel a `nx.edge_connectivity`). Pré-cálculo
+  na **topologia original** (falhas ignoradas; a falha é tratada em runtime pelo
+  failover).
 - Gera `c` arborescências **disjuntas por aresta**, raizadas em `dest` (algoritmo
   de Tarjan — implementação segue §4.2 da doc de arquitetura).
 - Next-hop = sucessor da `source` na arborescência atual; `handle_failure`
@@ -390,8 +392,10 @@ Fonte: doc §3. Com `weight = 1`, "caminho mais curto" = **menor nº de saltos**
 Fonte: doc §4. Diferente dos outros dois, **não** classifica vizinhos por uma
 pontuação única. Pré-calcula um **empacotamento de arborescências disjuntas**:
 
-1. `c` = conectividade de arestas `source → dest` (nº de caminhos disjuntos por
-   aresta, via fluxo máx. caps unitárias).
+1. `c` = **conectividade de arestas global** da topologia (nº mínimo de arestas a
+   remover para desconectar — fiel a `nx.edge_connectivity`; para o grafo dirigido
+   simétrico, mínimo do fluxo máx. caps unitárias sobre todos os pares de nós).
+   Pré-cálculo na **topologia original** (falhas ignoradas).
 2. Gera `c` arborescências **raizadas em `dest`, disjuntas por aresta** (não
    compartilham arestas) — empacotamento de Tarjan (§4.2 da doc de origem).
 3. `calculate_next_hop` devolve o **sucessor** de `source` na arborescência
@@ -431,7 +435,9 @@ Fonte: doc §5. Roteamento híbrido que combina fluxo máximo e caminho mais cur
 - Saída visual: `flowPerEdge` (fluxo por aresta; espessura/cor).
 
 > Implementação: Edmonds–Karp (BFS para caminhos augmentantes) como bloco de
-> construção (§7.1). Cada aresta falhada tem capacidade efetiva 0.
+> construção (§7.1). O pré-cálculo (conectividade, distâncias, fluxo máximo) usa a
+> **topologia original** — falhas são ignoradas; no runtime, a falha é tratada pelo
+> failover (§4.3), não removendo capacidade.
 
 ### 7.4 Falhas e complexidade (resumo)
 
