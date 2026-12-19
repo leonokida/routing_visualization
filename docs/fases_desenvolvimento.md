@@ -12,11 +12,11 @@ Stack: **TypeScript + Vite + React + Graphology + Cytoscape.js**. Sem backend.
 
 Scaffold do projeto, dependências e estrutura de módulos (§6.2 da especificação).
 
-- [ ] Projeto Vite + React + TS sobe (`npm run dev`).
-- [ ] Dependências instaladas: `graphology`, `cytoscape`.
-- [ ] Dicionário i18n inicial (`src/ui/i18n/en.ts`) no ar.
-- [ ] Estrutura `src/graph/`, `src/algorithms/`, `src/simulation/`, `src/ui/` criada.
-- [ ] Build estático gera `dist/` (`npm run build`).
+- [x] Projeto Vite + React + TS sobe (`npm run dev`).
+- [x] Dependências instaladas: `graphology`, `cytoscape`.
+- [x] Dicionário i18n inicial (`src/ui/i18n/en.ts`) no ar.
+- [x] Estrutura `src/graph/`, `src/algorithms/`, `src/simulation/`, `src/ui/` criada.
+- [x] Build estático gera `dist/` (`npm run build`).
 
 ---
 
