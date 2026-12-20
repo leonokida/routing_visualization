@@ -10,7 +10,9 @@
  *    - `mf_score` = fluxo máx. `n → dest` (= nº de caminhos disjuntos por
  *      aresta, caps unitárias; Edmonds–Karp — decisão de projeto 7.1).
  * 3. Combina: `Γ = λ·MF − (1−λ)·SP`, ordena **decrescente** por Γ; empate →
- *    menor id (decisão de projeto 3.2).
+ *    menor id (decisão de projeto 3.2). A tabela é ordenação **pura** por Γ
+ *    (alg:mfr do artigo) — o envio imediato quando `dest` é vizinho direto é
+ *    verificação de **runtime** do FRR (alg:frr), não classificação.
  * 4. `calculate_next_hop` devolve o primeiro vizinho não visitado;
  *    `handle_failure` avança na lista (failover ordenado).
  *

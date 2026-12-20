@@ -80,11 +80,13 @@ A simulação é **hop-by-hop**, movendo um "pacote" da fonte até o destino:
 
 1. Em cada nó, o algoritmo classifica os **vizinhos** segundo uma pontuação e
    guarda uma **lista ordenada** de next-hops.
-2. O pacote avança para o primeiro vizinho **não visitado** e **não falhado** da
+2. **Envio imediato:** existe enlace funcional para `dest`? Encaminha direto,
+   sem consultar a lista (verificação de runtime, comum aos três algoritmos).
+3. O pacote avança para o primeiro vizinho **não visitado** e **não falhado** da
    lista (evita loops registrando nós visitados).
-3. Se o enlace escolhido falhar, `handle_failure` **avança** na lista de
+4. Se o enlace escolhido falhar, `handle_failure` **avança** na lista de
    next-hops e a simulação **tenta o próximo** (isso é o FRR — *Fast Reroute*).
-4. Esgotadas as opções, a simulação pode fazer *backtrack* (voltar um salto) ou
+5. Esgotadas as opções, a simulação pode fazer *backtrack* (voltar um salto) ou
    declarar que não há caminho.
 
 Esse comportamento compartilhado é o que torna os três **intercambiáveis**:
@@ -418,6 +420,12 @@ e **caminho mais curto** (custo), pontuando os vizinhos:
 4. Ordena os vizinhos **decrescentemente** por `Γ`.
 5. `calculate_next_hop` devolve o primeiro vizinho não visitado; `handle_failure`
    avanca na lista (failover).
+
+> A tabela é ordenação **pura** por `Γ` — note que `Γ(dest) = 0` (mf = sp = 0),
+> então um vizinho com capacidade pontua mais alto. O **envio imediato** quando
+> `dest` é vizinho direto é verificação de **runtime** do FRR (comum aos três
+> algoritmos): há enlace funcional `r → dest` ⇒ forward direto, antes de
+> consultar a tabela.
 
 ### 5.2 Pseudocódigo — Fluxo máximo (Edmonds–Karp, simplificado)
 

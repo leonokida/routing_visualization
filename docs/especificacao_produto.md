@@ -176,7 +176,10 @@ visualização estável e explicável entre execuções.
 ### 3.3 MaxFlowRouting (capacidade + custo)
 - `sp_score` = nº de saltos (`n → dest`); `mf_score` = fluxo máx. `n → dest`
   (= nº de caminhos disjuntos por aresta, caps unitárias).
-- `Γ = λ·MF − (1−λ)·SP`, ordena **decrescente** por Γ.
+- `Γ = λ·MF − (1−λ)·SP`, ordena **decrescente** por Γ. Tabela de ordenação
+  **pura** por Γ; o **envio imediato** quando `dest` é vizinho direto é
+  verificação de **runtime** do FRR (enlace funcional `r → dest` ⇒ forward
+  direto, antes de consultar a tabela).
 - **λ (lambda):** slider na UI variando de **0 a 1** (padrão **0.8**). Quanto
   maior λ, mais peso para capacidade/resiliência; λ pequeno privilegia o caminho
   mais curto. Expor o slider tem função didática: mostra o trade-off em tempo real.
@@ -429,6 +432,10 @@ Fonte: doc §5. Roteamento híbrido que combina fluxo máximo e caminho mais cur
 3. Combina: `Γ = λ·MF − (1−λ)·SP`, ordena **decrescente** por Γ.
 4. `calculate_next_hop` devolve o primeiro vizinho não visitado; `handle_failure`
    avanca na lista (failover).
+5. **Envio imediato (runtime, FRR):** em cada roteador `r`, se existir enlace
+   funcional `r → dest`, encaminha direto **antes** de consultar a tabela —
+   Γ(dest) = 0 e a ordenação pura por Γ deixaria o enlace direto atrás de
+   vizinhos com capacidade. Verificação comum aos três algoritmos.
 
 - **λ:** slider 0..1 (padrão 0.8) — decisão 3.3.
 - Falha: failover ordenado na lista de next-hops.

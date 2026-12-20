@@ -3,6 +3,7 @@ import { buildGraph } from '../graph/build'
 import { buildAdjacency } from '../algorithms/common'
 import { dijkstraSetup } from '../algorithms/dijkstra'
 import { arborescenceSetup } from '../algorithms/arborescence'
+import { maxflowRoutingSetup } from '../algorithms/maxflow_routing'
 import type { GraphData } from '../graph/types'
 import { runSimulation } from './engine'
 import { replayRoute, currentNode, traversedEnlaces, isFinished } from './state'
@@ -21,7 +22,9 @@ function simulate(data: GraphData, algorithmId: string, source: string, dest: st
   const result =
     algorithmId === 'arborescence'
       ? arborescenceSetup(g, source, dest)
-      : dijkstraSetup(g, source, dest)
+      : algorithmId === 'maxflow_routing'
+        ? maxflowRoutingSetup(g, source, dest)
+        : dijkstraSetup(g, source, dest)
   return runSimulation(result, buildAdjacency(g), source, dest, algorithmId)
 }
 
@@ -93,6 +96,43 @@ describe('engine (port do loop Python)', () => {
     expect(out.success).toBe(false)
     expect(out.route).toEqual(['S'])
     expect(out.steps.at(-1)?.kind).toBe('exhausted')
+  })
+})
+
+describe('envio imediato — dest é vizinho direto (alg:frr, runtime)', () => {
+  // S–T direto + S–A–T como reserva.
+  const directPlusReserve = (): GraphData =>
+    graph(['S', 'A', 'T'], [
+      ['S', 'A'],
+      ['A', 'T'],
+      ['S', 'T'],
+    ])
+
+  it('MaxFlowRouting: envia direto mesmo com Γ(A) > Γ(T) na tabela (λ=0.8)', () => {
+    // Na tabela (λ=0.8): Γ(A) = 0.6 > Γ(T) = 0 — a ordenação pura por Γ
+    // (alg:mfr) deslocaria o envio direto; o runtime (alg:frr) não.
+    const out = simulate(directPlusReserve(), 'maxflow_routing', 'S', 'T')
+    expect(out.success).toBe(true)
+    expect(out.route).toEqual(['S', 'T'])
+    expect(out.failures).toEqual([])
+    expect(out.steps.map((s) => s.kind)).toEqual(['visit', 'visit', 'delivered'])
+  })
+
+  it('MaxFlowRouting: enlace direto falhado → cai na tabela (reserva S–A–T)', () => {
+    const data = graph(['S', 'A', 'T'], [
+      ['S', 'A'],
+      ['A', 'T'],
+      ['S', 'T', true],
+    ])
+    const out = simulate(data, 'maxflow_routing', 'S', 'T')
+    expect(out.success).toBe(true)
+    expect(out.route).toEqual(['S', 'A', 'T'])
+  })
+
+  it('Dijkstra: comportamento igual (dest já lidera a tabela por distância)', () => {
+    const out = simulate(directPlusReserve(), 'dijkstra', 'S', 'T')
+    expect(out.success).toBe(true)
+    expect(out.route).toEqual(['S', 'T'])
   })
 })
 
