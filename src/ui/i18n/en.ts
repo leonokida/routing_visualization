@@ -72,6 +72,7 @@ export const en = {
   result: {
     title: 'Result',
     routeSize: (hops: number): string => `Route size: ${hops} hops`,
+    route: (path: string): string => `Route: ${path}`,
     noRoute: 'No route to destination',
     idle: 'Select a source and a destination to start',
   },

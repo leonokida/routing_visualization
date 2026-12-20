@@ -18,6 +18,8 @@ export interface SimControls {
   success: boolean
   /** Saltos da rota final (arestas percorridas). */
   hops: number
+  /** Rota final (nós, na ordem); vazia enquanto a simulação não termina. */
+  route: string[]
 }
 
 interface ControlPanelProps {
@@ -363,6 +365,11 @@ export function ControlPanel({
                 {sim.success
                   ? en.result.routeSize(sim.hops)
                   : en.result.noRoute}
+              </p>
+            )}
+            {sim.finished && sim.success && sim.route.length > 0 && (
+              <p className="panel-summary panel-route">
+                {en.result.route(sim.route.join(' → '))}
               </p>
             )}
           </>

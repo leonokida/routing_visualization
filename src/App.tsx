@@ -259,6 +259,7 @@ export function App() {
             playing,
             success: outcome?.success ?? false,
             hops: Math.max(route.length - 1, 0),
+            route: finished ? route : [],
           }}
           onRun={handleRun}
           onStep={handleStep}
