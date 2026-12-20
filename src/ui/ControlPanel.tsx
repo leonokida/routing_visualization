@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useState, type FormEvent, type ReactNode } from 'react'
 import { canonicalEnlaceId, type GraphData } from '../graph/types'
 import { TOPOLOGY_PRESETS } from '../graph/presets'
 import { en } from './i18n/en'
@@ -41,6 +41,29 @@ interface ControlPanelProps {
   onRun: () => void
   onStep: () => void
   onReset: () => void
+}
+
+/**
+ * Seção colapsável do painel lateral: `<details>` nativo (acessível, sem
+ * estado extra) com o `<summary>` no papel do antigo `<h2>`. As seções do
+ * fluxo principal abrem por padrão; as listas longas (nós, enlaces, falhas)
+ * ficam recolhíveis para não poluir a aba.
+ */
+function CollapsibleSection({
+  title,
+  defaultOpen = false,
+  children,
+}: {
+  title: string
+  defaultOpen?: boolean
+  children: ReactNode
+}) {
+  return (
+    <details className="panel-section panel-collapsible" open={defaultOpen}>
+      <summary>{title}</summary>
+      <div className="panel-section-body">{children}</div>
+    </details>
+  )
 }
 
 /**
@@ -95,21 +118,17 @@ export function ControlPanel({
     <aside className="panel">
       {/* Material de ajuda do exemplo didático §9 (decisão 9.1): guia
           rápido recolhível — sem walkthrough guiado. */}
-      <section className="panel-section panel-help">
-        <details>
-          <summary>{en.help.title}</summary>
-          <ol className="panel-help-steps">
-            {en.help.steps.map((step) => (
-              <li key={step}>{step}</li>
-            ))}
-          </ol>
-          <p className="panel-empty">{en.help.example}</p>
-        </details>
-      </section>
+      <CollapsibleSection title={en.help.title}>
+        <ol className="panel-help-steps">
+          {en.help.steps.map((step) => (
+            <li key={step}>{step}</li>
+          ))}
+        </ol>
+        <p className="panel-empty">{en.help.example}</p>
+      </CollapsibleSection>
 
       {/* Quick start: topologias prontas carregadas com um clique. */}
-      <section className="panel-section">
-        <h2>{en.quickStart.title}</h2>
+      <CollapsibleSection title={en.quickStart.title} defaultOpen>
         <p className="panel-empty">{en.quickStart.hint}</p>
         <div className="panel-presets">
           {TOPOLOGY_PRESETS.map((preset) => (
@@ -126,11 +145,9 @@ export function ControlPanel({
             </button>
           ))}
         </div>
-      </section>
+      </CollapsibleSection>
 
-      <section className="panel-section">
-        <h2>{en.graph.title}</h2>
-
+      <CollapsibleSection title={en.graph.title}>
         <h3>{en.graph.nodesHeading}</h3>
         <form className="panel-form" onSubmit={submitNode}>
           <input
@@ -227,10 +244,12 @@ export function ControlPanel({
             ))}
           </ul>
         )}
-      </section>
+      </CollapsibleSection>
 
-      <section className="panel-section">
-        <h2>{en.routing.sourceLabel} / {en.routing.destinationLabel}</h2>
+      <CollapsibleSection
+        title={`${en.routing.sourceLabel} / ${en.routing.destinationLabel}`}
+        defaultOpen
+      >
         <label className="panel-field">
           <span>{en.routing.sourceLabel}</span>
           <select
@@ -265,10 +284,9 @@ export function ControlPanel({
             ))}
           </select>
         </label>
-      </section>
+      </CollapsibleSection>
 
-      <section className="panel-section">
-        <h2>{en.failures.title}</h2>
+      <CollapsibleSection title={en.failures.title}>
         <p className="panel-summary">
           {failedCount === 0 ? en.failures.none : en.failures.n(failedCount)}
         </p>
@@ -292,10 +310,9 @@ export function ControlPanel({
             ))}
           </ul>
         )}
-      </section>
+      </CollapsibleSection>
 
-      <section className="panel-section">
-        <h2>{en.controlPanel.parameters}</h2>
+      <CollapsibleSection title={en.controlPanel.actions} defaultOpen>
         {algorithm === 'maxflow_routing' && (
           <label className="panel-field">
             <span>{en.controlPanel.lambdaLabel}</span>
@@ -331,9 +348,9 @@ export function ControlPanel({
           </button>
         </div>
         <p className="panel-empty">{en.controlPanel.executionNote}</p>
-      </section>
+      </CollapsibleSection>
 
-      <section className="panel-section">
+      <CollapsibleSection title={en.result.title}>
         {source == null || destination == null ? (
           <p className="panel-summary">{en.result.idle}</p>
         ) : (
@@ -350,7 +367,7 @@ export function ControlPanel({
             )}
           </>
         )}
-      </section>
+      </CollapsibleSection>
     </aside>
   )
 }

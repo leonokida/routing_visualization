@@ -135,6 +135,26 @@ function withDragPositions(
 }
 
 /**
+ * Destaca fonte/destino no grafo (visualização, §5.2): classes `.source`
+ * (verde) e `.destination` (laranja). Remove as classes antes de pintar,
+ * para que a seleção anterior seja desmarcada.
+ */
+function applyEndpointHighlight(
+  cy: Core,
+  source: string | null,
+  destination: string | null,
+) {
+  cy.nodes().removeClass('source')
+  cy.nodes().removeClass('destination')
+  if (source != null && cy.getElementById(source).nonempty()) {
+    cy.getElementById(source).addClass('source')
+  }
+  if (destination != null && cy.getElementById(destination).nonempty()) {
+    cy.getElementById(destination).addClass('destination')
+  }
+}
+
+/**
  * Canvas de visualização (§5.1, pivô v2): desenha o grafo e exibe animações.
  * Criação/seleção/falha seguem pelo painel (§5.5) — mas o usuário pode
  * **arrastar nós para reposicioná-los** (eventos normalizados do Cytoscape,
@@ -225,16 +245,20 @@ export function Canvas({
     cy.add(graphToCytoscapeElements(buildGraph(positioned)))
 
     // Destaque de fonte/destino (visualização, não gesto).
-    if (source != null && cy.getElementById(source).nonempty()) {
-      cy.getElementById(source).addClass('source')
-    }
-    if (destination != null && cy.getElementById(destination).nonempty()) {
-      cy.getElementById(destination).addClass('destination')
-    }
+    applyEndpointHighlight(cy, source, destination)
 
     cy.resize()
     cy.fit(undefined, 40)
   }, [data, source, destination, positions])
+
+  // Destaque de fonte/destino em mudança de seleção: efeito próprio porque a
+  // seleção pode mudar com a topologia intacta — o redesenho acima sai cedo
+  // nesse caso (guarda de assinatura), e sem ele os nós nunca seriam pintados.
+  useEffect(() => {
+    const cy = cyRef.current
+    if (!cy) return
+    applyEndpointHighlight(cy, source, destination)
+  }, [source, destination])
 
   // Pacote + arestas percorridas (§5.3/§5.4). Efeito separado do redesenho:
   // a animação só troca classes, sem re-add nem fit (a vista não "pula").

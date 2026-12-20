@@ -17,8 +17,8 @@ export const en = {
   toolbar: {
     algorithmLabel: 'Algorithm',
     algorithms: {
-      dijkstra: 'Dijkstra',
-      arborescence: 'Arborescence',
+      dijkstra: 'Shortest Path-Based',
+      arborescence: 'Arborescence-Based',
       maxflowRouting: 'MaxFlowRouting',
     },
   },
@@ -58,18 +58,19 @@ export const en = {
     empty: 'No edges to fail.',
   },
   controlPanel: {
-    parameters: 'Parameters',
+    actions: 'Actions',
     lambdaLabel: 'Resilience weight (λ)',
     lambdaHint:
       'Higher λ favors capacity/resilience; lower λ favors the shortest path.',
     run: 'Run',
-    step: 'Step',
+    step: 'Hop',
     reset: 'Reset',
     pause: 'Pause',
     play: 'Play',
-    executionNote: 'Run animates the packet hop by hop; Step advances one hop.',
+    executionNote: 'Run animates the packet hop by hop; Hop advances one hop.',
   },
   result: {
+    title: 'Result',
     routeSize: (hops: number): string => `Route size: ${hops} hops`,
     noRoute: 'No route to destination',
     idle: 'Select a source and a destination to start',
@@ -95,7 +96,7 @@ export const en = {
       'Pick an algorithm and press Run.',
     ],
     example:
-      'Didactic example: build paths A–B–F and A–D–F with a cross link B–D, fail A–B, then run Arborescence — it switches to the disjoint backup A–D–F.',
+      'Didactic example: build paths A–B–F and A–D–F with a cross link B–D, fail A–B, then run Arborescence-Based — it switches to the disjoint backup A–D–F.',
   },
 } as const
 

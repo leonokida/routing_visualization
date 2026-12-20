@@ -111,9 +111,9 @@ body {
   border-bottom: none;
 }
 
-.panel-section h2 {
-  font-size: 0.95rem;
-  margin: 0 0 0.5rem;
+/* Recolhida: menos espaço entre o título e o divisor. */
+details.panel-section:not([open]) {
+  padding-bottom: 0.6rem;
 }
 
 .panel-section h3 {
@@ -223,11 +223,23 @@ body {
   margin: 0.35rem 0;
 }
 
-.panel-help summary {
+.panel-collapsible summary {
   cursor: pointer;
   font-size: 0.95rem;
   font-weight: 600;
   color: #334155;
+}
+
+.panel-collapsible summary:hover {
+  color: #0f172a;
+}
+
+.panel-collapsible summary::marker {
+  color: #94a3b8;
+}
+
+.panel-section-body {
+  padding-top: 0.6rem;
 }
 
 .panel-help-steps {
