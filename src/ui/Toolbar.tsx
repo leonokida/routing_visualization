@@ -22,21 +22,31 @@ export function Toolbar({ algorithm, onAlgorithmChange }: ToolbarProps) {
   return (
     <header className="toolbar">
       <h1 className="toolbar-title">{en.app.title}</h1>
-      <label className="toolbar-field">
-        <span>{en.toolbar.algorithmLabel}</span>
-        <select
-          value={algorithm}
-          onChange={(event) =>
-            onAlgorithmChange(event.target.value as AlgorithmId)
-          }
+      {/* Escolha do algoritmo em destaque: pills segmentadas (radio nativo
+          invisível — a pill é o alvo; um clique, sem dropdown). */}
+      <div className="toolbar-field">
+        <span id="toolbar-algorithm-label">{en.toolbar.algorithmLabel}</span>
+        <div
+          className="toolbar-algorithms"
+          role="radiogroup"
+          aria-labelledby="toolbar-algorithm-label"
         >
           {ALGORITHMS.map(({ id, label }) => (
-            <option key={id} value={id}>
+            <label
+              key={id}
+              className={`toolbar-algorithm${algorithm === id ? ' active' : ''}`}
+            >
+              <input
+                type="radio"
+                name="algorithm"
+                checked={algorithm === id}
+                onChange={() => onAlgorithmChange(id)}
+              />
               {label}
-            </option>
+            </label>
           ))}
-        </select>
-      </label>
+        </div>
+      </div>
     </header>
   )
 }

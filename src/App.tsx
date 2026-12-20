@@ -31,7 +31,7 @@ export function App() {
   // opcional). Fica fora de `data` de propósito: arrastar um nó não muda a
   // topologia, logo não invalida a simulação.
   const [positions, setPositions] = useState<Record<string, NodePosition>>({})
-  const [algorithm, setAlgorithm] = useState<AlgorithmId>('dijkstra')
+  const [algorithm, setAlgorithm] = useState<AlgorithmId>('maxflow_routing')
   const [source, setSource] = useState<string | null>(null)
   const [destination, setDestination] = useState<string | null>(null)
   const [lambda, setLambda] = useState(0.8)

@@ -59,7 +59,7 @@ export const en = {
   },
   controlPanel: {
     actions: 'Actions',
-    lambdaLabel: 'Resilience weight (λ)',
+    lambdaLabel: 'λ weighting parameter',
     lambdaHint:
       'Higher λ favors capacity/resilience; lower λ favors the shortest path.',
     run: 'Run',

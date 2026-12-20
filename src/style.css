@@ -44,6 +44,50 @@ body {
   font-size: 0.85rem;
 }
 
+/* Seletor de algoritmo em destaque: pills segmentadas. */
+.toolbar-algorithms {
+  display: flex;
+  gap: 0.25rem;
+  background: #e2e8f0;
+  padding: 0.2rem;
+  border-radius: 0.6rem;
+}
+
+.toolbar-algorithm {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.3rem 0.75rem;
+  border-radius: 0.45rem;
+  font-size: 0.85rem;
+  color: #475569;
+  cursor: pointer;
+  user-select: none;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.toolbar-algorithm:hover {
+  color: #1c1c1e;
+}
+
+.toolbar-algorithm.active {
+  background: #2563eb;
+  color: #ffffff;
+}
+
+/* O radio fica invisível — a pill é a alvo do clique; foco visível na pill. */
+.toolbar-algorithm input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  margin: 0;
+}
+
+.toolbar-algorithm:has(input:focus-visible) {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
 .app-main {
   display: flex;
   flex: 1;
