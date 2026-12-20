@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { canonicalEnlaceId, type GraphData } from '../graph/types'
+import { TOPOLOGY_PRESETS } from '../graph/presets'
 import { en } from './i18n/en'
 import type { AlgorithmId } from './Toolbar'
 
@@ -35,6 +36,7 @@ interface ControlPanelProps {
   onSourceChange: (id: string | null) => void
   onDestinationChange: (id: string | null) => void
   onLambdaChange: (lambda: number) => void
+  onLoadTopology: (presetId: string) => void
   sim: SimControls
   onRun: () => void
   onStep: () => void
@@ -62,6 +64,7 @@ export function ControlPanel({
   onSourceChange,
   onDestinationChange,
   onLambdaChange,
+  onLoadTopology,
   sim,
   onRun,
   onStep,
@@ -102,6 +105,27 @@ export function ControlPanel({
           </ol>
           <p className="panel-empty">{en.help.example}</p>
         </details>
+      </section>
+
+      {/* Quick start: topologias prontas carregadas com um clique. */}
+      <section className="panel-section">
+        <h2>{en.quickStart.title}</h2>
+        <p className="panel-empty">{en.quickStart.hint}</p>
+        <div className="panel-presets">
+          {TOPOLOGY_PRESETS.map((preset) => (
+            <button
+              key={preset.id}
+              type="button"
+              className="panel-preset"
+              onClick={() => onLoadTopology(preset.id)}
+            >
+              <span>{preset.name}</span>
+              <small>
+                {en.quickStart.counts(preset.data.nodes.length, preset.data.edges.length)}
+              </small>
+            </button>
+          ))}
+        </div>
       </section>
 
       <section className="panel-section">

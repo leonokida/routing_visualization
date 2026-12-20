@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { buildGraph } from './graph/build'
+import { TOPOLOGY_PRESETS } from './graph/presets'
 import { buildAdjacency } from './algorithms/common'
 import { dijkstraSetup } from './algorithms/dijkstra'
 import { arborescenceSetup } from './algorithms/arborescence'
@@ -137,6 +138,21 @@ export function App() {
     }))
   }
 
+  /**
+   * Quick start: troca o grafo atual por uma topologia pronta. Posições
+   * arrastadas e fonte/destino não valem para outro grafo, então são limpos.
+   */
+  function loadTopology(presetId: string) {
+    const preset = TOPOLOGY_PRESETS.find((item) => item.id === presetId)
+    if (preset == null) return
+    setData(preset.data)
+    setPositions({})
+    setSource(null)
+    setDestination(null)
+    setNodeError(null)
+    setEdgeError(null)
+  }
+
   /** Pré-computa o algoritmo e roda o engine (traço completo). */
   function computeOutcome(): SimOutcome | null {
     if (source == null || destination == null) return null
@@ -235,6 +251,7 @@ export function App() {
           onSourceChange={setSource}
           onDestinationChange={setDestination}
           onLambdaChange={setLambda}
+          onLoadTopology={loadTopology}
           sim={{
             canRun,
             started: outcome != null,

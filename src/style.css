@@ -245,3 +245,36 @@ body {
   gap: 0.5rem;
   margin-top: 0.5rem;
 }
+
+/* Quick start: botões de topologias prontas (secundários, empilhados). */
+.panel-presets {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin-top: 0.5rem;
+}
+
+.panel-preset {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.4rem 0.75rem;
+  border: 1px solid #3b82f6;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #1d4ed8;
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+  text-align: left;
+}
+
+.panel-preset:hover {
+  background: #eff6ff;
+}
+
+.panel-preset small {
+  color: #64748b;
+  font-size: 0.75rem;
+}
